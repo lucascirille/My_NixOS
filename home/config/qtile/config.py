@@ -176,7 +176,8 @@ ICON_CATEGORIES = {
     "🔉": ["pavucontrol", "volume", "audio"],
     "󰖟": ["virt-manager", "qemu", "vbox"],
     "󰗄": ["xarchiver", "archive", "zip", "tar", "7z"],
-    "": ["nsxiv", "gimp", "krita", "image", "photo"]
+    "": ["nsxiv", "gimp", "krita", "image", "photo"],
+    "󰧷" : ["libreoffice-calc"],
 }
 DEFAULT_ICON = ""
 _app_cache: dict[str, str] = {}
