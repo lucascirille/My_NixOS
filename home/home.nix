@@ -484,6 +484,7 @@ home.packages = with pkgs;
       xclip
       xdotool
       zoxide
+      cdrtools
 
       # --- 🗜️ Archives & Compression ---
       gnutar
