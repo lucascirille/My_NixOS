@@ -485,6 +485,7 @@ home.packages = with pkgs;
       xdotool
       zoxide
       cdrtools
+      lame
 
       # --- 🗜️ Archives & Compression ---
       gnutar
