@@ -1682,6 +1682,50 @@ systemd.user.services.keepassxc = {
   };
 };
 
+  systemd.user.services.coredump-notifier = {
+    Unit = {
+      Description = "Desktop notifications for process crashes logged by systemd-coredump";
+      After = [ "graphical-session.target" "dunst.service" ];
+      Wants = [ "dunst.service" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = pkgs.writeShellScript "coredump-notifier" ''
+        last_key=""
+        ${pkgs.systemd}/bin/journalctl --follow --lines=0 \
+          MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1 \
+          MESSAGE_ID=5aadd8e954dc4b1a8c954d63fd9e1137 \
+          --output=json | while IFS= read -r line; do
+          IFS=$'\t' read -r comm pid sig < <(
+            printf '%s\n' "$line" | ${pkgs.jq}/bin/jq -r '[
+              (.COREDUMP_COMM // "unknown"),
+              (.COREDUMP_PID // "?"),
+              (.COREDUMP_SIGNAL_NAME // .COREDUMP_SIGNAL // "?")
+            ] | @tsv'
+          )
+
+          key="$comm:$pid"
+          if [ "$key" = "$last_key" ]; then
+            continue
+          fi
+          last_key="$key"
+
+          ${pkgs.libnotify}/bin/notify-send \
+            -a "System Crash" \
+            -u critical \
+            -i dialog-error \
+            "Crash: $comm" \
+            "$(printf 'PID: %s | Signal: %s\nVer detalles: coredumpctl list' "$pid" "$sig")"
+        done
+      '';
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   systemd.user.services.free-games-claimer = {
     Unit = {
       Description = "Free Games Claimer one-shot job";

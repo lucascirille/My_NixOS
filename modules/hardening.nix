@@ -67,6 +67,7 @@
     "fs.protected_symlinks" = 1;
     "fs.protected_fifos" = 2;
     "fs.protected_regular" = 2;
+    "fs.suid_dumpable" = 0;
   };
 
   # Blacklist uncommon/obsolete protocols and filesystems
@@ -108,8 +109,15 @@
     '';
   };
 
-  # Disable core dumps to prevent secret leakage from memory
-  systemd.coredump.enable = false;
+  # Log process crashes via systemd-coredump without storing memory dumps on disk
+  # (prevents secret leakage and ~/core.* files while keeping `coredumpctl list` usable)
+  systemd.coredump = {
+    enable = true;
+    settings.Coredump = {
+      Storage = "none";
+      ProcessSizeMax = 0;
+    };
+  };
 
   # --- Networking & Firewall ---
   # Ensure the firewall drops invalid packets
