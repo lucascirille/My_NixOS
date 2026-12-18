@@ -147,7 +147,7 @@ EOF
       return 1
     }
 
-    # --- ARGUMENT PARSING ---
+# --- ARGUMENT PARSING ---
 
     REMOTE_HOST=""
     if [ "$1" = "--remote" ]; then
@@ -165,17 +165,26 @@ EOF
     fi
 
     if [ -n "$REMOTE_HOST" ]; then
+      FLAKE_DIR="$PWD"
       NOTIFY_TITLE="NixOS VPS Build ($TARGET_CONFIG)"
     else
+      FLAKE_DIR="$HOME/.dotfiles"
       NOTIFY_TITLE="NixOS Build"
     fi
 
     # --- MAIN SCRIPT ---
 
-    cd ~/.dotfiles || exit 1
+    cd "$FLAKE_DIR" || exit 1
 
+    if [ ! -f "flake.nix" ]; then
+      echo "❌ No flake.nix found in $FLAKE_DIR. Aborting."
+      notify "❌ No flake.nix in $FLAKE_DIR" "critical" "10000"
+      exit 1
+    fi
+
+    echo "📂 Using flake directory: $FLAKE_DIR"
     echo "📥 Fetching and integrating remote changes..."
-    if ! retry_command "Pull" git pull --rebase --autostash origin main; then
+    if ! retry_command "Pull" git pull --rebase --autostash; then
       echo "❌ Git pull failed after 5 attempts! Please check your connection or resolve merge conflicts."
       notify "❌ Git pull failed!" "critical" "10000"
       exit 1
@@ -188,11 +197,11 @@ EOF
     if [ -n "$REMOTE_HOST" ]; then
       echo "🔨 Building & deploying '$TARGET_CONFIG' on $REMOTE_HOST..."
       if nixos-rebuild switch \
-        --flake ~/.dotfiles#"$TARGET_CONFIG" \
+        --flake .#"$TARGET_CONFIG" \
         --target-host "$REMOTE_HOST" \
         --build-host "$REMOTE_HOST" \
         --sudo \
-        --refresh; then
+        --use-substitutes; then
         build_success=true
       fi
     else
@@ -299,13 +308,17 @@ EOF
     fi
 
     if [ -n "$REMOTE_HOST" ]; then
-      echo "🧪 Testing NixOS configuration '$TARGET_CONFIG' on $REMOTE_HOST..."
+      if [ ! -f "./flake.nix" ]; then
+        echo "❌ No flake.nix found in $PWD. Aborting."
+        exit 1
+      fi
+      echo "🧪 Testing NixOS configuration '$TARGET_CONFIG' from $PWD on $REMOTE_HOST..."
       nixos-rebuild test \
-        --flake ~/.dotfiles#"$TARGET_CONFIG" \
+        --flake .#"$TARGET_CONFIG" \
         --target-host "$REMOTE_HOST" \
         --build-host "$REMOTE_HOST" \
         --sudo \
-        --refresh
+        --use-substitutes
     elif [ -z "$NIXOS_SPECIALISATION" ]; then
       echo "🧪 Testing NixOS configuration: $TARGET_CONFIG..."
       nh os test ~/.dotfiles#"$TARGET_CONFIG" -- --refresh
