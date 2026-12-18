@@ -115,26 +115,24 @@ EOF
     ${pkgs.rofi}/bin/rofi -dmenu -password -p "🔐 Sudo Password" -theme-str ' mainbox {children: [inputbar];}'
   '';
 
-# Build & Commit (nos)
+# Build & Commit (nos) — local o remoto vía --remote
   nos-script = pkgs.writeShellScriptBin "nos" ''
 
     # --- HELPER FUNCTIONS ---
 
-    # Centralized notification function
     notify() {
       local message="$1"
       local urgency="$2"
       local timeout="$3"
-      ${pkgs.libnotify}/bin/notify-send "NixOS Build" "$message" -u "$urgency" -t "$timeout"
+      ${pkgs.libnotify}/bin/notify-send "$NOTIFY_TITLE" "$message" -u "$urgency" -t "$timeout"
     }
 
-    # Reusable retry logic for any command
     retry_command() {
       local max_attempts=5
       local delay=5
       local attempt=1
       local command_desc="$1"
-      shift # Shifts arguments so "$@" becomes the actual command to run
+      shift
 
       while [ $attempt -le $max_attempts ]; do
         if "$@"; then
@@ -149,18 +147,34 @@ EOF
       return 1
     }
 
-    # --- MAIN SCRIPT ---
+    # --- ARGUMENT PARSING ---
 
-    # Capture the first argument. If empty, auto-detect the current hostname!
-    TARGET_CONFIG=$1
+    REMOTE_HOST=""
+    if [ "$1" = "--remote" ]; then
+      if [ -z "$2" ]; then
+        echo "❌ Missing remote host (usage: nos --remote user@host [config])"
+        exit 1
+      fi
+      REMOTE_HOST="$2"
+      shift 2
+    fi
+
+    TARGET_CONFIG="$1"
     if [ -z "$TARGET_CONFIG" ]; then
       TARGET_CONFIG=$(hostname)
     fi
 
+    if [ -n "$REMOTE_HOST" ]; then
+      NOTIFY_TITLE="NixOS VPS Build ($TARGET_CONFIG)"
+    else
+      NOTIFY_TITLE="NixOS Build"
+    fi
+
+    # --- MAIN SCRIPT ---
+
     cd ~/.dotfiles || exit 1
 
     echo "📥 Fetching and integrating remote changes..."
-    # Using the helper function for git pull
     if ! retry_command "Pull" git pull --rebase --autostash origin main; then
       echo "❌ Git pull failed after 5 attempts! Please check your connection or resolve merge conflicts."
       notify "❌ Git pull failed!" "critical" "10000"
@@ -169,24 +183,36 @@ EOF
 
     git add .
 
-    echo "🔐 Authenticating..."
-    if ! sudo -A -v 2>/dev/null; then
-      echo "❌ Authentication failed!"
-      notify "❌ Authentication failed!" "critical" "10000"
-      exit 1
-    fi
-
     build_success=false
-    
-    if [ -z "$NIXOS_SPECIALISATION" ]; then
-      echo "🔨 Building NixOS configuration: $TARGET_CONFIG..."
-      if nh os switch ~/.dotfiles#"$TARGET_CONFIG" -- --refresh; then
+
+    if [ -n "$REMOTE_HOST" ]; then
+      echo "🔨 Building & deploying '$TARGET_CONFIG' on $REMOTE_HOST..."
+      if nixos-rebuild switch \
+        --flake ~/.dotfiles#"$TARGET_CONFIG" \
+        --target-host "$REMOTE_HOST" \
+        --build-host "$REMOTE_HOST" \
+        --sudo \
+        --refresh; then
         build_success=true
       fi
     else
-      echo "🔨 Building NixOS Specialisation: $NIXOS_SPECIALISATION for $TARGET_CONFIG..."
-      if nh os switch ~/.dotfiles#"$TARGET_CONFIG" -s "$NIXOS_SPECIALISATION" -- --refresh; then
-        build_success=true
+      echo "🔐 Authenticating..."
+      if ! sudo -A -v 2>/dev/null; then
+        echo "❌ Authentication failed!"
+        notify "❌ Authentication failed!" "critical" "10000"
+        exit 1
+      fi
+
+      if [ -z "$NIXOS_SPECIALISATION" ]; then
+        echo "🔨 Building NixOS configuration: $TARGET_CONFIG..."
+        if nh os switch ~/.dotfiles#"$TARGET_CONFIG" -- --refresh; then
+          build_success=true
+        fi
+      else
+        echo "🔨 Building NixOS Specialisation: $NIXOS_SPECIALISATION for $TARGET_CONFIG..."
+        if nh os switch ~/.dotfiles#"$TARGET_CONFIG" -s "$NIXOS_SPECIALISATION" -- --refresh; then
+          build_success=true
+        fi
       fi
     fi
 
@@ -230,9 +256,8 @@ EOF
           fi
         fi
 
-        # Fallback to standard timestamp if API is unavailable, offline, or returns empty
         if [ -z "$(echo "$COMMIT_MSG" | tr -d '[:space:]')" ]; then
-          COMMIT_MSG="Auto-commit: $(date '+%Y-%m-%d %H:%M:%S')"
+          COMMIT_MSG="Auto-commit ($TARGET_CONFIG): $(date '+%Y-%m-%d %H:%M:%S')"
         fi
 
         echo "📦 Committing configuration to Git:"
@@ -242,7 +267,6 @@ EOF
         git commit -m "$COMMIT_MSG"
 
         echo "🚀 Pushing to remote..."
-        # Using the helper function for git push
         if ! retry_command "Push" git push; then
           echo "⚠️ Git push failed after 5 attempts, but your system is successfully built and committed locally."
           notify "⚠️ Build successful, but git push failed!" "normal" "15000"
@@ -257,21 +281,47 @@ EOF
     fi
   '';
 
-  # Test Configuration (not)
+  # Test Configuration (not) — local o remoto vía --remote
   not-script = pkgs.writeShellScriptBin "not" ''
-    # Capture the first argument. If empty, auto-detect the current hostname!
-    TARGET_CONFIG=$1
+    REMOTE_HOST=""
+    if [ "$1" = "--remote" ]; then
+      if [ -z "$2" ]; then
+        echo "❌ Missing remote host (usage: not --remote user@host [config])"
+        exit 1
+      fi
+      REMOTE_HOST="$2"
+      shift 2
+    fi
+
+    TARGET_CONFIG="$1"
     if [ -z "$TARGET_CONFIG" ]; then
       TARGET_CONFIG=$(hostname)
     fi
 
-    if [ -z "$NIXOS_SPECIALISATION" ]; then
+    if [ -n "$REMOTE_HOST" ]; then
+      echo "🧪 Testing NixOS configuration '$TARGET_CONFIG' on $REMOTE_HOST..."
+      nixos-rebuild test \
+        --flake ~/.dotfiles#"$TARGET_CONFIG" \
+        --target-host "$REMOTE_HOST" \
+        --build-host "$REMOTE_HOST" \
+        --sudo \
+        --refresh
+    elif [ -z "$NIXOS_SPECIALISATION" ]; then
       echo "🧪 Testing NixOS configuration: $TARGET_CONFIG..."
       nh os test ~/.dotfiles#"$TARGET_CONFIG" -- --refresh
     else
       echo "🧪 Testing NixOS Specialisation: $NIXOS_SPECIALISATION for $TARGET_CONFIG..."
       nh os test ~/.dotfiles#"$TARGET_CONFIG" -s "$NIXOS_SPECIALISATION" -- --refresh
     fi
+  '';
+
+  # Wrappers de 1 línea para el VPS
+  nos-vps-script = pkgs.writeShellScriptBin "nos-vps" ''
+    exec ${nos-script}/bin/nos --remote "''${2:-neit@144.22.246.27}" "''${1:-neit-fabric}"
+  '';
+
+  not-vps-script = pkgs.writeShellScriptBin "not-vps" ''
+    exec ${not-script}/bin/not --remote "''${2:-neit@144.22.246.27}" "''${1:-neit-fabric}"
   '';
 
 
@@ -428,6 +478,8 @@ home.packages = with pkgs;
       nixos-askpass
       nos-script
       not-script
+      nos-vps-script
+      not-vps-script
       thunarPasteImage
 
       # --- 💻 Development & Programming ---
