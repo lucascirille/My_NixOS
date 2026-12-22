@@ -583,6 +583,7 @@ home.packages = with pkgs;
       ddnet                 # Game
       ffmpegthumbnailer
       gcalcli
+      inputs.shulkersync.packages.${pkgs.stdenv.hostPlatform.system}.default
       linux-wallpaperengine
       love
       maim                  # Screenshot tool

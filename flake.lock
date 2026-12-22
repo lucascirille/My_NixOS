@@ -640,6 +640,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "openmontage-skill": "openmontage-skill",
+        "shulkersync": "shulkersync",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
         "workmux": "workmux",
@@ -665,6 +666,26 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
+      }
+    },
+    "shulkersync": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797964136,
+        "narHash": "sha256-SFjLmERkb8N+kD7eOcccuJV69D5HX2KfB2auQkI96Y8=",
+        "ref": "refs/heads/main",
+        "rev": "09e50ebadb1442d2ac861f212ac524fb64a862cd",
+        "revCount": 4,
+        "type": "git",
+        "url": "ssh://git@github.com/lucascirille/shulkersync.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/lucascirille/shulkersync.git"
       }
     },
     "sops-nix": {
