@@ -27,3 +27,15 @@ opt.timeoutlen = 300
 opt.undofile = true
 opt.conceallevel = 2
 opt.concealcursor = ""
+
+-- Detección explícita de filetypes OpenTofu / Terraform (evita que `.tf` se detecte como TinyFugue)
+vim.filetype.add({
+  extension = {
+    tf = "terraform",
+    tfvars = "terraform-vars",
+    tofu = "opentofu",
+  },
+  pattern = {
+    [".*%.tofu%.tfvars"] = "opentofu-vars",
+  },
+})

@@ -17,6 +17,9 @@ return {
           map("K", vim.lsp.buf.hover, "Hover Documentation")
           map("<leader>rn", vim.lsp.buf.rename, "Rename Symbol")
           map("<leader>ca", vim.lsp.buf.code_action, "Code Action")
+          map("<leader>lf", function()
+            vim.lsp.buf.format({ async = true })
+          end, "Format Buffer")
           map("<leader>d", vim.diagnostic.open_float, "Show Diagnostic")
           map("[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
           map("]d", vim.diagnostic.goto_next, "Next Diagnostic")
@@ -64,6 +67,14 @@ return {
         },
       }
       vim.lsp.enable("rust_analyzer")
+
+      -- OpenTofu Language Server (HCL / Terraform / OpenTofu)
+      vim.lsp.config.tofu_ls = {
+        capabilities = capabilities,
+        filetypes = { "opentofu", "opentofu-vars", "terraform", "terraform-vars" },
+        root_markers = { ".terraform", ".git" },
+      }
+      vim.lsp.enable("tofu_ls")
     end,
   }
 }

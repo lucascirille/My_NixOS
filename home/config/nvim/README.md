@@ -18,7 +18,8 @@ A clean, modern, modular Neovim setup managed declaratively via **Home-Manager /
         ├── cmp.lua       # Autocompletion (nvim-cmp, LuaSnip)
         ├── core.lua      # Foundation utilities & snacks.nvim (image rendering)
         ├── img-clip.lua  # Clipboard image pasting into Markdown / LaTeX
-        ├── lsp.lua       # Native Neovim LSP configs (nil_ls, lua_ls, rust-analyzer)
+        ├── lint.lua      # Async linting via nvim-lint (tflint for OpenTofu/Terraform)
+        ├── lsp.lua       # Native Neovim LSP configs (nil_ls, lua_ls, rust-analyzer, tofu_ls)
         ├── markdown.lua  # render-markdown.nvim (rich tables, callouts, icons)
         ├── silicon.lua   # Code screenshots via native silicon binary
         ├── telescope.lua # Fuzzy finding & which-key
@@ -46,7 +47,8 @@ All plugins in this configuration follow modern Neovim (v0.10+ / v0.12+) standar
 | **`folke/which-key.nvim`** | Help / UI | Popup showing available keybindings as you type | ✅ Modern standard |
 | **`hrsh7th/nvim-cmp`** + **`LuaSnip`** | Completion | Autocompletion engine for LSP, snippets, and paths | ✅ Industry standard |
 | **`nvim-treesitter`** | Highlighting | AST-based syntax highlighting and indentation | ✅ Modern standard |
-| **`neovim/nvim-lspconfig`** | LSP | Configures `nil_ls`, `lua_ls`, `rust-analyzer` | ✅ Native 0.11+ API |
+| **`neovim/nvim-lspconfig`** | LSP | Configures `nil_ls`, `lua_ls`, `rust-analyzer`, `tofu_ls` | ✅ Native 0.11+ API |
+| **`mfussenegger/nvim-lint`** | Linting | Async inline linting (`tflint` for OpenTofu/Terraform) | ✅ Lightweight & modern |
 | **`zbirenbaum/copilot.lua`** | AI | Fast, pure-Lua inline Ghost-text completions | ✅ Modern standard |
 | **`olimorris/codecompanion.nvim`** | AI | LLM chat & inline code assistant (sops integration) | ✅ Modern standard |
 | **`epwalsh/obsidian.nvim`** | Notes | Note-taking linked to `~/Documents/second_brain` | ✅ Active & synced |
@@ -76,6 +78,7 @@ All plugins in this configuration follow modern Neovim (v0.10+ / v0.12+) standar
 * `K`: Hover documentation
 * `<leader>rn`: Rename symbol
 * `<leader>ca`: Code actions (LSP)
+* `<leader>lf`: Format current buffer (LSP)
 * `<leader>d`: Show diagnostic popup
 * `[d` / `]d`: Jump to previous / next diagnostic
 

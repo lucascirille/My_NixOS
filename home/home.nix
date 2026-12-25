@@ -535,6 +535,13 @@ home.packages = with pkgs;
       pkg-config
       openssl
 
+      # --- ☁️ Infrastructure as Code (OpenTofu & OCI) ---
+      opentofu              # OpenTofu CLI (tofu) - IaC declarativo open-source
+      tofu-ls               # OpenTofu Language Server para Neovim (hover, schemas OCI, fmt)
+      tflint                # Linter estático para detectar errores y malas prácticas HCL
+      trivy                 # Auditor de seguridad IaC (trivy config .)
+      oci-cli               # Oracle Cloud CLI para inspeccionar límites y recursos Always Free
+
       # --- 🛠️ CLI Tools & System Utilities ---
       bat
       bubblewrap
