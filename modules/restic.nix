@@ -114,7 +114,8 @@ services.restic.backups.daily = {
       "/var/lib/libvirt"
       "/var/lib/systemd/coredump"
       "**/.local/share/containers"
-      "/home/*/Containers"
+      "/home/*/Containers/*/data/browser*"
+      "/home/*/Containers/*/data/screenshots"
       "/home/*/VMs"
 
       # Large disk images and media files
