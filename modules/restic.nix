@@ -63,6 +63,8 @@ services.restic.backups.daily = {
       "**/.var/app/**/Cache"
       "**/.var/app/**/Code Cache"
       "**/.var/app/**/GPUCache"
+      "/home/*/.var/app/com.usebottles.bottles/data"
+      "/home/*/.var/app/org.vinegarhq.Sober/data"
 
       # Rootless Docker & UMU
       "/home/*/.local/share/docker"
@@ -72,6 +74,9 @@ services.restic.backups.daily = {
       "/home/*/Games"
       "**/.local/share/Steam"
       "**/.steam"
+      "/home/*/.config/heroic/tools"
+      "/home/*/.local/share/lutris"
+      "/home/*/.local/share/PrismLauncher"
 
       # All Chromium, Brave, & Electron app caches (Discord, Obsidian, VS Code, etc.)
       "**/.config/**/Cache"
@@ -81,6 +86,10 @@ services.restic.backups.daily = {
       "**/.config/**/Service Worker/CacheStorage"
       "**/.config/Code/CachedData"
       "**/.config/Code/CachedExtensionVSIXs"
+      "**/.config/BraveSoftware/**/component_crx_cache"
+      "**/.config/BraveSoftware/**/extensions_crx_cache"
+      "**/.config/BraveSoftware/**/screen_ai"
+      "**/.config/BraveSoftware/**/adblock_cache"
 
       # Developer build caches, IDEs, & virtual envs
       "**/node_modules"
@@ -95,6 +104,9 @@ services.restic.backups.daily = {
       "/home/*/.cargo"
       "/home/*/.rustup"
       "/home/*/go/pkg"
+      "/home/*/.local/share/nvim"
+      "/home/*/.BurpSuite/burpbrowser"
+      "/home/*/.ollama/models"
 
       # Container, VM, and Virtualization storage
       "/var/lib/docker"
@@ -102,6 +114,8 @@ services.restic.backups.daily = {
       "/var/lib/libvirt"
       "/var/lib/systemd/coredump"
       "**/.local/share/containers"
+      "/home/*/Containers"
+      "/home/*/VMs"
 
       # Large disk images and media files
       "**/*.qcow2"
