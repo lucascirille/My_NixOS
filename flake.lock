@@ -675,11 +675,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798818830,
-        "narHash": "sha256-zeMVPbWGgXmlYzHtDfQwy81lvDaF8aPgD6iqWuBAoLE=",
+        "lastModified": 1798872131,
+        "narHash": "sha256-cClroaQCFQCcAjKIOQH230f6xu9DE4qnAQJWsYL67QQ=",
         "ref": "refs/heads/main",
-        "rev": "d17bbe41d2364048786ecd84ceb270bb3868cfd4",
-        "revCount": 23,
+        "rev": "87019bca06ea4d0aa439981919c412bd7814143f",
+        "revCount": 26,
         "type": "git",
         "url": "ssh://git@github.com/lucascirille/shulkersync.git"
       },
